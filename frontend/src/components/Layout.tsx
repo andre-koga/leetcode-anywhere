@@ -16,7 +16,7 @@ export function Layout() {
   return (
     <div
       className={`app-shell text-paper ${
-        isProblemWorkspace ? 'lg:h-dvh lg:overflow-hidden' : 'min-h-screen'
+        isProblemWorkspace ? 'lg:h-dvh lg:overflow-hidden' : 'flex min-h-screen flex-col'
       }`}
     >
       <header className="sticky top-0 z-30 border-b border-line bg-ink/85 backdrop-blur-md">
@@ -72,11 +72,25 @@ export function Layout() {
         className={
           isProblemWorkspace
             ? 'lg:h-[calc(100dvh-2.5rem)] lg:overflow-hidden'
-            : 'mx-auto max-w-7xl px-4 py-6'
+            : 'mx-auto w-full max-w-7xl flex-1 px-4 py-6'
         }
       >
         <Outlet />
       </main>
+      {!isProblemWorkspace && (
+        <footer className="border-t border-line px-4 py-4">
+          <div className="mx-auto flex max-w-7xl justify-center">
+            <a
+              href="https://andrekoga.com/"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm text-fog transition hover:bg-ink-soft hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
+            >
+              <img src="/koga-icon.png" width={24} height={24} alt="" className="shrink-0 [image-rendering:pixelated]" />
+              <span>Andre Koga’s homepage</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }
