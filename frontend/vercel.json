@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/problems/:problemId", "destination": "/index.html" },
+    { "source": "/u/:username", "destination": "/index.html" },
+    { "source": "/settings", "destination": "/index.html" }
+  ]
+}
