@@ -23,18 +23,41 @@ export function ProblemListPage() {
   const [params, setParams] = useSearchParams();
   const difficulty = params.get('difficulty');
   const filter = FILTERS.find((item) => item === difficulty) ?? 'all';
-  const query = params.get('q') ?? '';
+  const urlQuery = params.get('q') ?? '';
+  const [query, setQuery] = useState(urlQuery);
   const runnable = params.get('runnable') === '1';
   const unsolved = params.get('unsolved') === '1';
-  const requestedPage = Number(params.get('page')) || 1;
+  const requestedPage = query === urlQuery ? Number(params.get('page')) || 1 : 1;
 
-  function updateFilter(key: string, value: string, replace = false) {
+  function updateFilter(key: string, value: string) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
     if (key !== 'page') next.delete('page');
-    setParams(next, { replace, preventScrollReset: true });
+    if (query) next.set('q', query);
+    else next.delete('q');
+    setParams(next, { preventScrollReset: true });
   }
+  useEffect(() => {
+    if (query === urlQuery) return;
+    const timer = window.setTimeout(() => {
+      const next = new URLSearchParams(params);
+      if (query) next.set('q', query);
+      else next.delete('q');
+      next.delete('page');
+      setParams(next, { replace: true, preventScrollReset: true });
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [params, query, setParams, urlQuery]);
+
+  useEffect(() => {
+    function restoreSearch() {
+      setQuery(new URLSearchParams(window.location.search).get('q') ?? '');
+    }
+    window.addEventListener('popstate', restoreSearch);
+    return () => window.removeEventListener('popstate', restoreSearch);
+  }, []);
+
   const [introDismissed, setIntroDismissed] = useState(readIntroDismissed);
   const [problems, setProblems] = useState<Problem[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -129,7 +152,7 @@ export function ProblemListPage() {
               <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fog" />
               <input
                 value={query}
-                onChange={(event) => updateFilter('q', event.target.value, true)}
+                onChange={(event) => setQuery(event.target.value)}
                 aria-label="Search problems"
                 placeholder="Search title, id, tag"
                 className="h-8 w-56 border border-line bg-ink py-1 pl-8 pr-2 text-xs text-paper outline-none placeholder:text-fog/60 focus:border-signal/50"
@@ -183,7 +206,7 @@ export function ProblemListPage() {
       {problems && filtered.length === 0 && (
         <div className="panel p-4 text-sm text-fog">
           <p>No problems match these filters.</p>
-          <button type="button" className="mt-2 text-signal underline" onClick={() => setParams(new URLSearchParams())}>Clear filters</button>
+          <button type="button" className="mt-2 text-signal underline" onClick={() => { setQuery(''); setParams(new URLSearchParams()); }}>Clear filters</button>
         </div>
       )}
 
